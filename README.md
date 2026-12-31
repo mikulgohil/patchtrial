@@ -1,14 +1,24 @@
 # PatchTrial
 
-**A code reviewer caught every bug. It also rejected every correct solution.**
+An independent AI engineering project by [Mikul Gohil](https://github.com/mikulgohil).
 
-PatchTrial tests local coding agents against executable requirements. It records what each model proposed, runs each input in an isolated JavaScript guest and makes the decision reproducible. A passing proposal still needs a person to approve the exact revision before it can leave as a local patch.
+**Can an AI reviewer tell a fix from the bug it replaces?**
 
-Start with parking. A stay of 15 minutes should be free. The original function charges 250 cents, yet it passes all three examples. Would you trust a reviewer that accepts it? What about one that rejects the fix as well?
+I built PatchTrial to put that question to a test. For each bug, I gave the same local model two implementations in separate conversations. Both passed the public examples. Only one passed the boundary checks. Across 12 pairs, one reviewer caught every bug and rejected every correct fix.
+
+Take parking. The first 15 minutes are free. The faulty function charges 250 cents at minute 15, yet it gets all three examples right. Open **Inspect parking** to see which reviewers accepted it, then switch to the passing implementation.
 
 ![Agent Studio comparing three reviewers on the same paired candidates](docs/studio.png)
 
 [Phone view](docs/studio-mobile.png) · [Recorded decisions](evidence/reviewers-v1/RESULTS.md) · [Architecture](docs/architecture.md) · [90-second demo](#a-90-second-demo)
+
+## What I built
+
+- **Agent Studio** pairs each faulty function with a passing control, records blind reviews and checks the model’s counterexamples by executing the code.
+- **The repair workflow** routes a task from a small patch model to an independent rewrite and, if needed, one repair. A SQLite event log lets another worker resume after a crash.
+- **The approval gate** binds a human decision to the exact code and test results. It reruns the checks in QuickJS before exporting a local patch.
+
+[Explore the architecture](docs/architecture.md) · [Read the experiment design](docs/reviewer-protocol.md) · [Inspect the verifier](src/guest.ts)
 
 ## Run the evidence locally
 
@@ -35,11 +45,11 @@ AgentOS applied **three instructions to the same local Qwen2.5-Coder 1.5B model*
 | Agency Code Reviewer, adapted | 12/12 | 0/12 | 12/12 | 12/24 | 1/12 | 10,548 |
 | Boundary | 11/12 | 1/12 | 12/12 | 11/24 | 2/12 | 8,095 |
 
-**No reviewer rejected a fault and accepted its matching control on the same task.** Both the general and Agency instructions got half the decisions right, for very different reasons. An unconditional rejection would also score 12/24. That is why the dashboard puts false alarms beside catches.
+**No reviewer rejected a fault and accepted its matching control on the same task.** The general reviewer gave the same verdict to both programs in every pair. The Agency instruction rejected all 24 programs. An unconditional rejection would also score 12/24. That is why the dashboard puts false alarms beside catches.
 
 There was useful evidence inside some rejections. For weekday rotation, both specialists supplied the input `(0, -1)` and the correct result `6`. The guest returned `-1`. A rejection and a verified counterexample are counted separately.
 
-[Blind protocol](docs/reviewer-protocol.md) · [Every response and label](evidence/reviewers-v1/results.json) · [AgentOS and memory](docs/agentos.md) · [Registry and source attribution](docs/registry.md)
+[Blind protocol](docs/reviewer-protocol.md) · [Every response and label](evidence/reviewers-v1/results.json) · [AgentOS and memory](docs/agentos.md) · [Versioned profiles](docs/registry.md)
 
 ## Did a second coding model or a repair help?
 
@@ -106,6 +116,6 @@ Approval reruns verification and checks the diff against a disposable `solve.js`
 
 All new records stay under ignored `.patchtrial/`. The fixed comparison requires the recorded model digest. [Operations and recovery](docs/architecture.md) cover failures, leases and budgets. [AgentOS](docs/agentos.md) covers local variants, team traces and MCP. The project handles small pure integer functions only. Do not supply private code or run generated bodies on the host.
 
-## Attribution
+---
 
-The adapted reviewer is based on Michael Sitarzewski’s [Agency Agents Code Reviewer](https://github.com/msitarzewski/agency-agents/blob/fd23acfd643df79c208da537d94a2ba7afc1fe6a/engineering/engineering-code-reviewer.md). See the [complete MIT notice](profiles/agency/LICENSE) and [adaptation record](docs/registry.md). The measured results concern this adaptation on this model. No affiliation is implied. A project-wide licence has not been selected.
+[Third-party notices](docs/registry.md#agency-agents-attribution-and-adaptation) · [Reviewer profile licence](profiles/agency/LICENSE)
