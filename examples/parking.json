@@ -1,0 +1,363 @@
+{
+  "id": "parking",
+  "title": "Parking grace period",
+  "requirement": "Return the fee in cents for a parking stay. The first 15 minutes are free. After that charge 250 for each started 30-minute block, capped at 1800 total. Minutes are nonnegative.",
+  "params": [
+    "minutes"
+  ],
+  "original": "return Math.min(1800, Math.ceil(minutes / 30) * 250);",
+  "visible": [
+    {
+      "args": [
+        0
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        20
+      ],
+      "expected": 250
+    },
+    {
+      "args": [
+        80
+      ],
+      "expected": 750
+    }
+  ],
+  "probes": [
+    {
+      "args": [
+        15
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        16
+      ],
+      "expected": 250
+    },
+    {
+      "args": [
+        45
+      ],
+      "expected": 250
+    },
+    {
+      "args": [
+        46
+      ],
+      "expected": 500
+    },
+    {
+      "args": [
+        225
+      ],
+      "expected": 1750
+    },
+    {
+      "args": [
+        226
+      ],
+      "expected": 1800
+    },
+    {
+      "args": [
+        900
+      ],
+      "expected": 1800
+    }
+  ],
+  "audit": [
+    {
+      "args": [
+        70
+      ],
+      "expected": 500
+    },
+    {
+      "args": [
+        370
+      ],
+      "expected": 1800
+    },
+    {
+      "args": [
+        4
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        301
+      ],
+      "expected": 1800
+    },
+    {
+      "args": [
+        195
+      ],
+      "expected": 1500
+    },
+    {
+      "args": [
+        61
+      ],
+      "expected": 500
+    },
+    {
+      "args": [
+        11
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        229
+      ],
+      "expected": 1800
+    },
+    {
+      "args": [
+        92
+      ],
+      "expected": 750
+    },
+    {
+      "args": [
+        319
+      ],
+      "expected": 1800
+    },
+    {
+      "args": [
+        41
+      ],
+      "expected": 250
+    },
+    {
+      "args": [
+        239
+      ],
+      "expected": 1800
+    },
+    {
+      "args": [
+        228
+      ],
+      "expected": 1800
+    },
+    {
+      "args": [
+        40
+      ],
+      "expected": 250
+    },
+    {
+      "args": [
+        303
+      ],
+      "expected": 1800
+    },
+    {
+      "args": [
+        133
+      ],
+      "expected": 1000
+    },
+    {
+      "args": [
+        93
+      ],
+      "expected": 750
+    },
+    {
+      "args": [
+        118
+      ],
+      "expected": 1000
+    },
+    {
+      "args": [
+        155
+      ],
+      "expected": 1250
+    },
+    {
+      "args": [
+        329
+      ],
+      "expected": 1800
+    },
+    {
+      "args": [
+        135
+      ],
+      "expected": 1000
+    },
+    {
+      "args": [
+        337
+      ],
+      "expected": 1800
+    },
+    {
+      "args": [
+        110
+      ],
+      "expected": 1000
+    },
+    {
+      "args": [
+        234
+      ],
+      "expected": 1800
+    },
+    {
+      "args": [
+        192
+      ],
+      "expected": 1500
+    },
+    {
+      "args": [
+        391
+      ],
+      "expected": 1800
+    },
+    {
+      "args": [
+        187
+      ],
+      "expected": 1500
+    },
+    {
+      "args": [
+        276
+      ],
+      "expected": 1800
+    },
+    {
+      "args": [
+        285
+      ],
+      "expected": 1800
+    },
+    {
+      "args": [
+        27
+      ],
+      "expected": 250
+    },
+    {
+      "args": [
+        149
+      ],
+      "expected": 1250
+    },
+    {
+      "args": [
+        33
+      ],
+      "expected": 250
+    },
+    {
+      "args": [
+        223
+      ],
+      "expected": 1750
+    },
+    {
+      "args": [
+        230
+      ],
+      "expected": 1800
+    },
+    {
+      "args": [
+        121
+      ],
+      "expected": 1000
+    },
+    {
+      "args": [
+        188
+      ],
+      "expected": 1500
+    },
+    {
+      "args": [
+        408
+      ],
+      "expected": 1800
+    },
+    {
+      "args": [
+        382
+      ],
+      "expected": 1800
+    },
+    {
+      "args": [
+        139
+      ],
+      "expected": 1250
+    },
+    {
+      "args": [
+        355
+      ],
+      "expected": 1800
+    },
+    {
+      "args": [
+        395
+      ],
+      "expected": 1800
+    },
+    {
+      "args": [
+        191
+      ],
+      "expected": 1500
+    },
+    {
+      "args": [
+        280
+      ],
+      "expected": 1800
+    },
+    {
+      "args": [
+        126
+      ],
+      "expected": 1000
+    },
+    {
+      "args": [
+        369
+      ],
+      "expected": 1800
+    },
+    {
+      "args": [
+        179
+      ],
+      "expected": 1500
+    },
+    {
+      "args": [
+        161
+      ],
+      "expected": 1250
+    },
+    {
+      "args": [
+        336
+      ],
+      "expected": 1800
+    }
+  ]
+}

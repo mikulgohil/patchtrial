@@ -1,0 +1,27 @@
+{
+  "name": "patchtrial",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Competing code repairs, independent verification and a reproducible model benchmark",
+  "engines": {
+    "node": ">=24.14"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "trial": "node src/cli.ts",
+    "replay": "node src/cli.ts replay",
+    "demo": "node src/cli.ts serve",
+    "build": "node src/cli.ts build"
+  },
+  "dependencies": {
+    "acorn": "8.15.0",
+    "quickjs-emscripten": "0.32.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "prettier": "3.8.3",
+    "typescript": "6.0.3"
+  }
+}
