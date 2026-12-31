@@ -1,3 +1,4 @@
+import { repositoryPage } from "./repo.js";
 const $ = (selector) => document.querySelector(selector);
 const view = $("#view");
 const dialog = $("dialog");
@@ -131,7 +132,7 @@ function modelInfo() {
     "Local models",
     `<p>PatchTrial uses Ollama on this machine. You can run function checks even while the models are offline.</p>
  ${models.models.map((m) => `<div class="row model"><code>${h(m.name)}</code><strong>${m.available ? "Ready" : "Unavailable"}</strong></div>`).join("")}
- <p>${models.online ? "Repair uses both model sizes. Blind review uses the larger model." : "Start your local Ollama service, then check again."}</p>
+ <p>${models.online ? "Function repairs use both sizes. Repository repairs and blind reviews use the larger model." : "Start your local Ollama service, then check again."}</p>
  <div class="buttons">${button("refresh", icon("reset") + " Check again")}</div>`,
   );
   on("refresh", (e) =>
@@ -360,8 +361,8 @@ function editor() {
   pipeline();
 }
 function historyPage(rows) {
-  view.innerHTML = `<div class="heading"><h1>Run history</h1><a class="button primary" href="#new">${icon("plus")}New trial</a></div>
- <section class="panel pad"><div class="row"><h2>Local runs</h2><span class="muted small">${rows.length === 100 ? "Latest 100" : rows.length + " saved"}</span></div>
+  view.innerHTML = `<div class="heading"><div><h1>Run history</h1><a href="#repositories">See repository trials →</a></div><a class="button primary" href="#new">${icon("plus")}New trial</a></div>
+ <section class="panel pad"><div class="row"><h2>Function runs</h2><span class="muted small">${rows.length === 100 ? "Latest 100" : rows.length + " saved"}</span></div>
  ${rows.length ? rows.map((r) => `<a class="entry" href="#run/${h(r.id)}"><div><strong>${h(r.title)}</strong><small>${when(r.created)}</small></div><span>${modeName(r)}${r.status === "reviewed" ? `<small class="${r.passed ? "good" : "bad"}">${r.passed ? "Checks passed" : "Checks failed"}</small>` : ""}</span><span>${r.calls} / 3 calls</span>${status(r.status)}${icon("arrow")}</a>`).join("") : `<div class="empty">${icon("box")}<h3>No trials yet</h3><p>Start a repair or blind review to save your first run.</p><a href="#new">Open workspace</a></div>`}</section>`;
 }
 function diff(s, body) {
@@ -595,21 +596,50 @@ async function navigate() {
   dialog.close();
   report();
   const hash = location.hash.slice(1);
+  const repo = hash === "repositories" || hash.startsWith("project/");
+  $("#repositories").setAttribute("aria-current", repo ? "page" : "false");
   const history = hash === "history",
     pair = hash.startsWith("compare/"),
     run = hash.startsWith("run/") || pair;
   $("#workspace").setAttribute(
     "aria-current",
-    !history && !run ? "page" : "false",
+    !repo && !history && !run ? "page" : "false",
   );
   $("#history").setAttribute("aria-current", history || run ? "page" : "false");
   document.title =
-    (history ? "History" : run ? "Trial result" : "Workspace") +
-    " · PatchTrial";
+    (repo
+      ? "Repository repairs"
+      : history
+        ? "History"
+        : run
+          ? "Trial result"
+          : "Workspace") + " · PatchTrial";
   $("#content").focus({ preventScroll: true });
   window.scrollTo(0, 0);
   try {
-    if (history || run) {
+    if (repo) {
+      await repositoryPage(
+        {
+          $,
+          view,
+          api,
+          h,
+          icon,
+          when,
+          button,
+          details,
+          pre,
+          on,
+          action,
+          dialog,
+          openDialog,
+          report,
+          status,
+          valid: () => p === page,
+        },
+        hash,
+      );
+    } else if (history || run) {
       view.innerHTML = '<p role="status">Loading local runs…</p>';
       if (history) {
         const rows = await api("history");
@@ -629,7 +659,9 @@ async function navigate() {
     else editor();
   } catch (err) {
     if (p === page) {
-      view.innerHTML = '<p><a href="#history">Return to run history</a></p>';
+      view.innerHTML = repo
+        ? '<a href="#repositories">Repository repairs</a>'
+        : '<p><a href="#history">Return to run history</a></p>';
       report(err);
     }
   }

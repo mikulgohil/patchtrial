@@ -46,13 +46,17 @@ The per-task deadline is five minutes from the first claim, including time spent
 
 The [contract](contracts.md) is frozen before generation. Only a specification, signature, examples and, where applicable, the original body or one failed development case enter the request. The rewrite receives no previous proposal. Each candidate must pass the complete development split. The deterministic tie-break is documented in [the protocol](protocol.md).
 
-The selection seal binds the stage, contract, policy and development outcomes before auditing. The review digest additionally covers source bytes, all recorded attempts, generation settings, test versions and final outcomes. Approval rebuilds the prompts and test results without contacting a model. The operator command compares the entire current snapshot under lock a second time. The export code uses a fixed filename in a disposable directory, calls Git directly without a shell, checks the patch, applies it there and compares the resulting bytes. A create-only link publishes the file locally. No model code executes on the host. A failed test or a stale digest cannot authorize export.
+The selection seal binds the stage, contract, policy and development outcomes before auditing. The review digest additionally covers source bytes, all recorded attempts, generation settings, test versions and final outcomes. Approval rebuilds the prompts and test results without contacting a model. The operator command compares the entire current snapshot under lock a second time. The export code uses a fixed filename in a disposable directory, calls Git directly without a shell, checks the patch, applies it there and compares the resulting bytes. A create-only link publishes the file locally. JavaScript candidates run in QuickJS. A failed test or a stale digest cannot authorize export.
 
 ### Replaying a claim
 
 `npm run replay` rebuilds the synthetic inputs, re-executes the recorded JavaScript in isolated workers, reconstructs requests and routing, recomputes the decision tables and compares both generated Markdown reports. It also checks the separate successful walkthrough and both courier traces. A missing task, altered candidate or changed profile fails verification. The [patch recount](../test/recount.test.ts) and [reviewer recount](../test/reviewer-recount.test.ts) independently reconcile raw rows to the reports.
 
 Canonical JSON sorts object keys recursively, retaining array order. SHA-256 checksums detect inconsistencies. They cannot attest to who collected the traces. Replay verifies code and calculations. It cannot regenerate token counts or prove that a fresh model response will match. Ollama reports load duration, which is recorded separately from total request time. A short load does not guarantee a warm model.
+
+### Python repository repairs
+
+The [repository workflow](python.md) has its own run table in the live database. It shares the server’s single active trial slot and approval-only file publisher. The [snapshot](../src/repo/snapshot.ts) binds Git metadata and tracked working bytes. The [Python runner](../src/repo/python.ts) executes the project’s suite in a macOS sandbox. The [orchestrator](../src/repo/service.ts) keeps test results, edits and the diff together, then rechecks both versions before export. This workflow has no bearing on the function or reviewer benchmarks.
 
 ### Live workspace
 
@@ -78,4 +82,4 @@ The read-only demo (`npm run demo`) serves an in-memory HTML document on an exac
 
 The live API checks the exact loopback Host, browser Origin and a random per-server token on every request. It accepts a fixed set of JSON actions, up to 256 KiB each. Reload the tab after restarting the server to refresh the token. The live page permits same-origin requests. Its separate `/recorded` page uses the read-only explorer’s restrictive policy and receives no token. These controls assume the local account and its processes are trusted.
 
-The database, export directory and model process belong to one trusted local user. Use a clean project directory and local Ollama weights. Do not expose either service to a network. The [guest limits](contracts.md) constrain small JavaScript programs but provide no general guarantee about hostile code. This release has no repository indexing, package installation from candidates, shell tools, auto-commit, auto-merge or deployment path.
+The database, export directory and model process belong to one trusted local user. Use a clean project directory and local Ollama weights. Do not expose either service to a network. The [guest limits](contracts.md) constrain small JavaScript programs but provide no general guarantee about hostile code. Repository trials scan only the chosen project. There is no package installation from candidates, shell tool, auto-commit, auto-merge or deployment path.

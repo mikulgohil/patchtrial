@@ -2,6 +2,8 @@ import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createServer, type IncomingMessage } from "node:http";
 import { z } from "zod";
+import { RepositoryLab, repositoryActions, scan } from "../repo/service.ts";
+import { ProjectError } from "../repo/snapshot.ts";
 import { render } from "../explorer.ts";
 import { inspect } from "../judge.ts";
 import { validate, type Issue } from "../contracts.ts";
@@ -9,6 +11,7 @@ import { examples, models, profiles, Workspace } from "./workspace.ts";
 
 const id = z.uuid();
 const payload = z.discriminatedUnion("action", [
+  ...repositoryActions,
   z.strictObject({ action: z.literal("init") }),
   z.strictObject({ action: z.literal("models") }),
   z.strictObject({ action: z.literal("history") }),
@@ -68,6 +71,7 @@ async function parse(req: IncomingMessage) {
 }
 
 export function liveServer(ws: Workspace) {
+  const lab = new RepositoryLab(ws);
   const token = randomBytes(32).toString("hex");
   const html = readFileSync("web/live/index.html", "utf8").replace(
     "{{token}}",
@@ -78,6 +82,7 @@ export function liveServer(ws: Workspace) {
     [
       ["/live.css", "web/live/style.css"],
       ["/live.js", "web/live/app.js"],
+      ["/repo.js", "web/live/repo.js"],
     ].map(([url, path]) => [url, readFileSync(path)]),
   );
   const csp =
@@ -131,6 +136,23 @@ export function liveServer(ws: Workspace) {
       try {
         const p = await parse(req);
         switch (p.action) {
+          case "repoScan":
+            return json(200, scan(p.path));
+          case "repoFile":
+            return json(200, lab.file(p.path, p.key, p.file));
+          case "repoHistory":
+            return json(200, lab.history());
+          case "repoDetail":
+            return json(200, lab.detail(p.id));
+          case "repoStart":
+            return json(202, lab.start(p));
+          case "repoStop":
+            return json(200, lab.stop(p.id));
+          case "repoDecide":
+            return json(
+              200,
+              await lab.decide(p.id, p.digest, p.decision === "export"),
+            );
           case "init":
             return json(200, { examples, profiles });
           case "models":
@@ -163,6 +185,10 @@ export function liveServer(ws: Workspace) {
           }
         }
       } catch (e) {
+        if (e instanceof ProjectError)
+          return json(/already|Stale|changed/.test(e.message) ? 409 : 400, {
+            error: e.message,
+          });
         if (e instanceof HttpError) return json(e.status, { error: e.message });
         const msg = e instanceof Error ? e.message : "";
         const safe =
@@ -177,5 +203,6 @@ export function liveServer(ws: Workspace) {
       }
     },
   );
+  server.on("close", () => lab.active?.controller.abort());
   return server;
 }

@@ -20,7 +20,13 @@ Take parking. The first 15 minutes are free. The faulty function charges 250 cen
 
 [Explore the architecture](docs/architecture.md) · [Read the experiment design](docs/reviewer-protocol.md) · [Inspect the verifier](src/guest.ts)
 
-## Try a live trial
+## Repair a Python repository
+
+On macOS, run `npm ci` and `npm start` from this checkout. Open [Repositories](http://127.0.0.1:4184/#repositories). Try the included example or select a trusted Git project with Python 3.10+ and a runnable pytest or unittest suite.
+
+PatchTrial reproduces the failure on a copy, tests proposed multi-file edits and shows which changes came from a local model or a rule-based search. You can also verify your own replacements. Inspect the diff and approve a local patch export. Your project stays untouched. See the [Python setup, limits and patch instructions](docs/python.md).
+
+## Try a live function trial
 
 With Node.js 24.16, npm and Git installed, run `npm ci` in this checkout, then `npm start`. Open the [live workspace](http://127.0.0.1:4184/). You can edit and check a function offline. For live generation, [set up the two local Ollama models](#run-new-local-inference). Check the model indicator in the header.
 
@@ -130,7 +136,7 @@ Approval reruns verification and checks the diff against a disposable `solve.js`
 | Include a reviewed note | `npm run trial -- team demo --memory` |
 | Start the read-only MCP server over stdio | `node src/mcp.ts` |
 
-All new records stay under ignored `.patchtrial/`. The fixed comparison requires the recorded model digest. [Operations and recovery](docs/architecture.md) cover failures, leases and budgets. [AgentOS](docs/agentos.md) covers local variants, team traces and MCP. The project handles small pure integer functions only. Do not supply private code or run generated bodies on the host.
+All new records stay under ignored `.patchtrial/`. The fixed comparison requires the recorded model digest. [Operations and recovery](docs/architecture.md) cover failures, leases and budgets. [AgentOS](docs/agentos.md) covers local variants, team traces and MCP. The fixed experiment handles small pure integer functions. Python repository trials use their own verifier and history. Keep credentials out of all trials.
 
 ---
 
