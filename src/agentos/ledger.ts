@@ -28,6 +28,7 @@ export class Ledger {
       throw Error("Experiment changed");
   }
   claim() {
+    if (this.fence !== 0) throw Error("Use a fresh lease holder");
     const now = this.clock();
     const row = this.q.db
       .prepare(

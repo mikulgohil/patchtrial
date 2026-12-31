@@ -31,10 +31,14 @@ function execute(args: number[]): number | string {
   try {
     vm.runtime.setMemoryLimit(4 * 1024 * 1024);
     vm.runtime.setMaxStackSize(128 * 1024);
-    const deadline = performance.now() + 50;
-    vm.runtime.setInterruptHandler(
-      () => (interrupted ||= performance.now() >= deadline),
-    );
+    // A host scheduling pause must not turn an integer result into a timeout.
+    // The parent retains a separate three-second wall clock watchdog.
+    const start = process.threadCpuUsage();
+    const expired = () => {
+      const used = process.threadCpuUsage(start);
+      return used.user + used.system >= 50_000;
+    };
+    vm.runtime.setInterruptHandler(() => (interrupted ||= expired()));
     // Avoid time/randomness in replay. Capture the error classifier before
     // running user code. Never dump arbitrary thrown objects into Node.
     const setup = vm.evalCode(
@@ -69,7 +73,7 @@ function execute(args: number[]): number | string {
         return vm.eq(resource, vm.true) ? "Guest resource limit" : "Exception";
       }
       using value = call.value;
-      if (interrupted || performance.now() >= deadline) return "Guest timeout";
+      if (interrupted || expired()) return "Guest timeout";
       if (vm.typeof(value) !== "number") return "Expected a number";
       const n = vm.getNumber(value);
       return Number.isSafeInteger(n) ? n : "Expected a safe integer";

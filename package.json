@@ -13,13 +13,17 @@
     "trial": "node src/cli.ts",
     "replay": "node src/cli.ts replay",
     "demo": "node src/cli.ts serve",
-    "build": "node src/cli.ts build"
+    "build": "node src/cli.ts build",
+    "mcp": "node src/mcp.ts"
   },
   "dependencies": {
+    "@modelcontextprotocol/server": "2.6.0",
     "acorn": "8.15.0",
-    "quickjs-emscripten": "0.32.0"
+    "quickjs-emscripten": "0.32.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
+    "@modelcontextprotocol/client": "2.6.0",
     "@types/node": "24.19.5",
     "prettier": "3.8.3",
     "typescript": "6.0.3"

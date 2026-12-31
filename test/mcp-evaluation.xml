@@ -1,0 +1,12 @@
+<evaluation>
+  <qa_pair><question>Which reviewer adaptation has an external licence and rejected every passing control? Return the exact profile ID.</question><answer>agency-code-reviewer</answer></qa_pair>
+  <qa_pair><question>Which version number of the threshold specialist is disabled despite its parent reviewing all 24 cases?</question><answer>2</answer></qa_pair>
+  <qa_pair><question>What did the parking fault actually return at the first probe despite the general reviewer accepting it?</question><answer>250</answer></qa_pair>
+  <qa_pair><question>How many reviewer arms independently supplied a verified witness on the signed offset task that blocked every patch route?</question><answer>2</answer></qa_pair>
+  <qa_pair><question>Which reviewer supplied a verified witness for both signed rotation and insufficient locker capacity? Return the exact profile ID.</question><answer>boundary-reviewer</answer></qa_pair>
+  <qa_pair><question>How many additional input tokens did the externally sourced instruction use over the general one across all its decisions?</question><answer>3288</answer></qa_pair>
+  <qa_pair><question>How many reviewer profiles accepted the faulty credit implementation but rejected its passing counterpart?</question><answer>1</answer></qa_pair>
+  <qa_pair><question>Which reviewer was used on the memory-off courier run and also rejected every correct benchmark control despite missing the faulty credit calculation? Give its profile ID.</question><answer>boundary-reviewer</answer></qa_pair>
+  <qa_pair><question>Which reviewer accepted the parking fault and its control while also missing the faulty overnight window? Return none if no such reviewer exists.</question><answer>none</answer></qa_pair>
+  <qa_pair><question>Of the reviewers rejecting the faulty parking function, how many correctly accepted its paired control and also caught the faulty locker function?</question><answer>0</answer></qa_pair>
+</evaluation>

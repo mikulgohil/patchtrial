@@ -1,0 +1,2 @@
+profiles/agency/* -text whitespace=-blank-at-eof
+profiles/example-reviewer.md text eol=lf

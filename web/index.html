@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>PatchTrial · Evidence explorer</title>
+    <!--STYLE-->
+  </head>
+  <body>
+    <noscript
+      ><p>
+        Enable JavaScript to explore recorded results or run npm run replay in a
+        local checkout.
+      </p></noscript
+    >
+    <a class="skip" href="#main">Skip to evidence</a>
+    <header>
+      <div class="wrap bar">
+        <div class="identity">
+          <svg class="mark" viewBox="0 0 34 34" aria-hidden="true">
+            <path fill="currentColor" d="M0 0h34v23L23 34H0z" />
+            <path
+              d="M6 10h12M22 15v13M15.5 21.5h13"
+              stroke="white"
+              stroke-width="3.4"
+            />
+          </svg>
+          <span>PatchTrial</span>
+        </div>
+        <nav aria-label="Evidence explorer">
+          <a href="#trials" aria-current="page">Patch trials</a>
+          <a href="#studio">Agent Studio</a>
+        </nav>
+        <div class="actions">
+          <span class="recorded">
+            <svg viewBox="0 0 20 20" class="icon" aria-hidden="true">
+              <path d="M2.5 3v5h5M3 7.5A7.4 7.4 0 1 1 4 14M10 6v4l3 1.5" />
+            </svg>
+            Recorded run
+          </span>
+          <button
+            id="open-details"
+            hidden
+            aria-haspopup="dialog"
+            aria-label="Run details and policy metrics"
+          >
+            <svg viewBox="0 0 20 20" class="icon" aria-hidden="true">
+              <circle cx="10" cy="10" r="8" />
+              <path d="M10 14v-4M10 6.5v.25" />
+            </svg>
+            <span>Run details</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap" id="main" tabindex="-1">
+      <p id="loading" role="status">Loading recorded evidence…</p>
+      <h1 class="sr">PatchTrial evidence explorer</h1>
+      <section id="trials-page" aria-label="Patch trials">
+        <p id="empty">
+          No recorded tasks. Build the explorer with a verified benchmark to
+          inspect results.
+        </p>
+        <div id="workspace" hidden>
+          <p id="partial" hidden>
+            Partial benchmark. At least one run is incomplete.
+          </p>
+          <fieldset>
+            <legend class="sr">Replay policy</legend>
+            <div id="policies"></div>
+          </fieldset>
+          <div id="policy-note"></div>
+          <div class="columns">
+            <section aria-labelledby="tasks-title" class="tasks">
+              <div class="section-head">
+                <h2 id="tasks-title">Tasks</h2>
+                <button
+                  class="compact"
+                  id="toggle-tasks"
+                  aria-controls="task-list"
+                  aria-expanded="false"
+                ></button>
+              </div>
+              <div id="task-list"></div>
+            </section>
+            <article aria-labelledby="task-title" id="task"></article>
+          </div>
+          <footer>
+            <p>
+              Read-only replay of a synthetic JavaScript benchmark. These tasks
+              cannot predict performance on a codebase.
+            </p>
+            <span>Recheck locally <code>npm run replay</code></span>
+          </footer>
+        </div>
+      </section>
+      <section id="studio-page" aria-label="Agent Studio" hidden>
+        <nav class="studio-nav" aria-label="Agent Studio views">
+          <a href="#studio">Compare</a>
+          <a href="#studio-inspect">Inspect</a>
+          <a href="#studio-registry">Registry</a>
+          <a href="#studio-trace">Run trace</a>
+        </nav>
+        <div id="studio-view"></div>
+      </section>
+    </main>
+    <dialog aria-labelledby="dialog-heading">
+      <div class="dialog-title">
+        <h2 id="dialog-heading" tabindex="-1"></h2>
+        <form method="dialog">
+          <button aria-label="Close">
+            <svg viewBox="0 0 20 20" aria-hidden="true" class="icon">
+              <path d="M4 4l12 12M4 16 16 4" />
+            </svg>
+          </button>
+        </form>
+      </div>
+      <div id="dialog-body"></div>
+    </dialog>
+    <div class="sr" role="status" id="notice"></div>
+    <!--DATA-->
+    <!--SCRIPT-->
+  </body>
+</html>

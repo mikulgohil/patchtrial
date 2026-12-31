@@ -1,0 +1,571 @@
+{
+  "version": "team-v1",
+  "profiles": [
+    {
+      "id": "general-reviewer",
+      "version": 1,
+      "role": "reviewer",
+      "source": {
+        "type": "native"
+      },
+      "license": "Project terms pending",
+      "name": "General Reviewer",
+      "purpose": "Check compliance with the written requirement.",
+      "capabilities": [
+        "review"
+      ],
+      "instruction": "Does this function meet the requirement for every specified input? Explain your decision.",
+      "digest": "a08e13ffdd5ab66c7f9c83e2e570e191cffeb716fa9a85d29c542e58412f177a"
+    },
+    {
+      "id": "agency-code-reviewer",
+      "version": 1,
+      "name": "Agency Code Reviewer · adapted",
+      "purpose": "Apply the Code Reviewer checklist to a single JavaScript function.",
+      "role": "reviewer",
+      "capabilities": [
+        "review",
+        "code-review"
+      ],
+      "instruction": "You are Code Reviewer. Give a thorough, constructive review. Focus on substantive issues and explain why they matter.\n1. Correctness — Does it do what it's supposed to?\n2. Security — Are there vulnerabilities? Input validation? Auth checks?\n3. Maintainability — Will someone understand this in 6 months?\n4. Performance — Any obvious bottlenecks or N+1 queries?\n5. Testing — Are the important paths tested?\nPrioritize broken contracts, missing error handling on critical paths, security flaws and data loss. Treat unclear logic, missing tests, unnecessary work and duplication as suggestions. Style preferences alone do not block a change.\nBe specific. Explain the highest-priority issue in one review. If intent is unclear, acknowledge uncertainty.",
+      "license": "MIT",
+      "source": {
+        "type": "agency-agents",
+        "url": "https://github.com/msitarzewski/agency-agents/blob/fd23acfd643df79c208da537d94a2ba7afc1fe6a/engineering/engineering-code-reviewer.md",
+        "revision": "fd23acfd643df79c208da537d94a2ba7afc1fe6a",
+        "author": "Michael Sitarzewski",
+        "gitBlob": "fb93291f4b94a8d5687aa1cc0d05741c3352dd22",
+        "sha256": "7509fcc3ea1dda46511b2801996305bf3d4a125576f9655ff0b63df25602f446",
+        "licenseUrl": "https://github.com/msitarzewski/agency-agents/blob/fd23acfd643df79c208da537d94a2ba7afc1fe6a/LICENSE",
+        "licenseGitBlob": "3710b176c88358b2848672612f4dd7c1ade9372c",
+        "licenseSha256": "faa994b3cef95e46ab9b37f69f8d194ab1749ed769c0fd1fe7f0932f6c96ceb1",
+        "adaptation": "Retained the five mission questions. Condensed priorities and communication guidance for a single function. Removed persona history, style commentary and the Markdown review template. The shared JSON schema controls output."
+      },
+      "digest": "6ae430ac9b499a171d874a550f09ccb4eaacde2f8705be6f34c0befb2bc06271"
+    },
+    {
+      "id": "boundary-reviewer",
+      "version": 1,
+      "role": "reviewer",
+      "source": {
+        "type": "native"
+      },
+      "license": "Project terms pending",
+      "name": "Boundary Reviewer",
+      "purpose": "Find errors at thresholds and transitions.",
+      "capabilities": [
+        "review",
+        "boundary"
+      ],
+      "instruction": "Check the specification against the function. Examine inclusivity at endpoints, rounding, clamping, units, wraparound and the order of operations. Try a value just before, at and just after a transition. Before rejecting, give a concrete input and the result required by the specification. Explain the discrepancy.",
+      "digest": "bd1fffe27caccd007faeabeaaa2638c5a0d6c39946a10c86c397089065ba1fbb"
+    },
+    {
+      "id": "repair",
+      "version": 1,
+      "role": "repair",
+      "name": "Targeted Repair",
+      "purpose": "Revise a candidate using one independently verified failure.",
+      "capabilities": [
+        "repair"
+      ],
+      "instruction": "Fix this rejected JavaScript solution. Use the failed example to infer the general bug. Avoid hard-coding examples. Return a JSON object with a body string. Include only executable JavaScript statements inside the function body. Always return a number. No function declaration or markdown.",
+      "source": {
+        "type": "adapter"
+      },
+      "license": "Project terms pending",
+      "digest": "5321c0e6747415d719a0f70f789bf3568ab446cc0f9cf14e8f6892e3e19bc65b"
+    },
+    {
+      "id": "boundary-reviewer",
+      "version": 2,
+      "role": "reviewer",
+      "source": {
+        "type": "native"
+      },
+      "license": "Project terms pending",
+      "name": "Boundary Reviewer",
+      "purpose": "Find errors at thresholds and transitions.",
+      "capabilities": [
+        "review",
+        "boundary"
+      ],
+      "instruction": "Check the specification against the function. Examine inclusivity at endpoints, rounding, clamping, units, wraparound and the order of operations. Try a value just before, at and just after a transition. Before rejecting, give a concrete input and the result required by the specification. Explain the discrepancy.\nFor each proposed counterexample, trace both the written rule and the submitted implementation on the same input. Withdraw the counterexample if both traces agree.",
+      "parent": 1,
+      "digest": "dcfc4916b1344b9242f0c6c173cda6e753abd7ee035dc21ebc65c12c09427f9f"
+    }
+  ],
+  "runs": [
+    {
+      "id": "c7411275-55fa-4905-833e-8f18a3b1dd82",
+      "version": "team-v1",
+      "suiteVersion": "integers-v1",
+      "issue": {
+        "id": "courier",
+        "title": "Courier weight bands",
+        "params": [
+          "grams"
+        ],
+        "requirement": "A courier charges a base fee of 300 cents plus 75 cents for each started 500-gram band. Return the total fee in cents for a nonnegative integer weight in grams. Zero grams costs only the base fee.",
+        "original": "return 300 + Math.floor(grams / 500) * 75;",
+        "visible": [
+          {
+            "args": [
+              0
+            ],
+            "expected": 300
+          },
+          {
+            "args": [
+              500
+            ],
+            "expected": 375
+          },
+          {
+            "args": [
+              1000
+            ],
+            "expected": 450
+          }
+        ],
+        "probes": [
+          {
+            "args": [
+              1
+            ],
+            "expected": 375
+          },
+          {
+            "args": [
+              499
+            ],
+            "expected": 375
+          },
+          {
+            "args": [
+              501
+            ],
+            "expected": 450
+          },
+          {
+            "args": [
+              1500
+            ],
+            "expected": 525
+          }
+        ],
+        "audit": [
+          {
+            "args": [
+              3
+            ],
+            "expected": 375
+          },
+          {
+            "args": [
+              731
+            ],
+            "expected": 450
+          },
+          {
+            "args": [
+              1001
+            ],
+            "expected": 525
+          },
+          {
+            "args": [
+              5005
+            ],
+            "expected": 1125
+          }
+        ]
+      },
+      "taskDigest": "3a600e949696fb94f54329fad95c6d5303180289c18eab25dbfdb872ea4985da",
+      "options": {
+        "temperature": 0,
+        "seed": 27,
+        "num_ctx": 4096,
+        "num_predict": 320
+      },
+      "memory": false,
+      "notes": [],
+      "reviewer": {
+        "id": "boundary-reviewer",
+        "version": 1,
+        "role": "reviewer",
+        "source": {
+          "type": "native"
+        },
+        "license": "Project terms pending",
+        "name": "Boundary Reviewer",
+        "purpose": "Find errors at thresholds and transitions.",
+        "capabilities": [
+          "review",
+          "boundary"
+        ],
+        "instruction": "Check the specification against the function. Examine inclusivity at endpoints, rounding, clamping, units, wraparound and the order of operations. Try a value just before, at and just after a transition. Before rejecting, give a concrete input and the result required by the specification. Explain the discrepancy.",
+        "digest": "bd1fffe27caccd007faeabeaaa2638c5a0d6c39946a10c86c397089065ba1fbb"
+      },
+      "repair": {
+        "id": "repair",
+        "version": 1,
+        "role": "repair",
+        "name": "Targeted Repair",
+        "purpose": "Revise a candidate using one independently verified failure.",
+        "capabilities": [
+          "repair"
+        ],
+        "instruction": "Fix this rejected JavaScript solution. Use the failed example to infer the general bug. Avoid hard-coding examples. Return a JSON object with a body string. Include only executable JavaScript statements inside the function body. Always return a number. No function declaration or markdown.",
+        "source": {
+          "type": "adapter"
+        },
+        "license": "Project terms pending",
+        "digest": "5321c0e6747415d719a0f70f789bf3568ab446cc0f9cf14e8f6892e3e19bc65b"
+      },
+      "reason": "Started bands require rounding at a threshold. The reviewer has boundary expertise.",
+      "budget": {
+        "generations": 2,
+        "reviews": 1
+      },
+      "review": {
+        "model": "qwen2.5-coder:1.5b",
+        "modelDigest": "d7372fd828518a4d38b1eb196c673c31a85f2ed302b3d1e406c4c2d1b64a0668",
+        "quantization": "Q4_K_M",
+        "runtime": "0.11.11",
+        "raw": "{\n  \"verdict\": \"accept\",\n  \"reason\": \"The function correctly calculates the total fee based on the given weight in grams. It rounds up to the nearest 500-gram band and adds the appropriate charge for each band.\",\n  \"witness\": {\n    \"args\": [0],\n    \"expected\": 300\n  }\n}",
+        "truncated": false,
+        "inputTokens": 255,
+        "outputTokens": 77,
+        "ms": 1836,
+        "loadMs": 49,
+        "wallMs": 1844,
+        "promptHash": "e559b2b9e88b96df4dc4932b45236da72a1af5387f933b55b3f559c7fab15b0c",
+        "profileId": "boundary-reviewer",
+        "profileDigest": "bd1fffe27caccd007faeabeaaa2638c5a0d6c39946a10c86c397089065ba1fbb",
+        "caseId": "c7411275-55fa-4905-833e-8f18a3b1dd82",
+        "verdict": "accept",
+        "reason": "The function correctly calculates the total fee based on the given weight in grams. It rounds up to the nearest 500-gram band and adds the appropriate charge for each band.",
+        "witness": {
+          "args": [
+            0
+          ],
+          "expected": 300
+        },
+        "witnessStatus": "no discrepancy"
+      },
+      "attempts": [
+        {
+          "model": "qwen2.5-coder:0.5b",
+          "modelDigest": "4ff64a7f502a08b7616edb8ca0a79eb1853fc363d842b7df4b46915d11a3fb09",
+          "quantization": "Q4_K_M",
+          "runtime": "0.11.11",
+          "body": "return 300 + Math.floor(grams / 500) * 75;",
+          "promptHash": "b5c5184e23d7de1d25f33ace329ca6e2f8c71da416d4be69f9da88ab56e0fee6",
+          "inputTokens": 189,
+          "outputTokens": 27,
+          "ms": 1229,
+          "loadMs": 931,
+          "visible": {
+            "passed": 3,
+            "count": 3
+          },
+          "probes": {
+            "passed": 1,
+            "count": 4,
+            "first": {
+              "args": [
+                1
+              ],
+              "expected": 375,
+              "actual": 300
+            }
+          },
+          "clean": false,
+          "stage": "patch"
+        },
+        {
+          "model": "qwen2.5-coder:1.5b",
+          "modelDigest": "d7372fd828518a4d38b1eb196c673c31a85f2ed302b3d1e406c4c2d1b64a0668",
+          "quantization": "Q4_K_M",
+          "runtime": "0.11.11",
+          "body": "return 300 + Math.floor(grams / 500) * 75;",
+          "promptHash": "a3a3497f0023f19f2819284adcb1ffe35934e4b1bc5f3a2bc37ecdcacdac5349",
+          "inputTokens": 218,
+          "outputTokens": 26,
+          "ms": 629,
+          "loadMs": 43,
+          "visible": {
+            "passed": 3,
+            "count": 3
+          },
+          "probes": {
+            "passed": 1,
+            "count": 4,
+            "first": {
+              "args": [
+                1
+              ],
+              "expected": 375,
+              "actual": 300
+            }
+          },
+          "clean": false,
+          "stage": "repair",
+          "repairOf": "patch"
+        }
+      ],
+      "decision": {
+        "selected": null,
+        "calls": 2,
+        "outcome": "blocked"
+      }
+    },
+    {
+      "id": "7cb54316-063b-4c46-ad44-4ad901798500",
+      "version": "team-v1",
+      "suiteVersion": "integers-v1",
+      "issue": {
+        "id": "courier",
+        "title": "Courier weight bands",
+        "params": [
+          "grams"
+        ],
+        "requirement": "A courier charges a base fee of 300 cents plus 75 cents for each started 500-gram band. Return the total fee in cents for a nonnegative integer weight in grams. Zero grams costs only the base fee.",
+        "original": "return 300 + Math.floor(grams / 500) * 75;",
+        "visible": [
+          {
+            "args": [
+              0
+            ],
+            "expected": 300
+          },
+          {
+            "args": [
+              500
+            ],
+            "expected": 375
+          },
+          {
+            "args": [
+              1000
+            ],
+            "expected": 450
+          }
+        ],
+        "probes": [
+          {
+            "args": [
+              1
+            ],
+            "expected": 375
+          },
+          {
+            "args": [
+              499
+            ],
+            "expected": 375
+          },
+          {
+            "args": [
+              501
+            ],
+            "expected": 450
+          },
+          {
+            "args": [
+              1500
+            ],
+            "expected": 525
+          }
+        ],
+        "audit": [
+          {
+            "args": [
+              3
+            ],
+            "expected": 375
+          },
+          {
+            "args": [
+              731
+            ],
+            "expected": 450
+          },
+          {
+            "args": [
+              1001
+            ],
+            "expected": 525
+          },
+          {
+            "args": [
+              5005
+            ],
+            "expected": 1125
+          }
+        ]
+      },
+      "taskDigest": "3a600e949696fb94f54329fad95c6d5303180289c18eab25dbfdb872ea4985da",
+      "options": {
+        "temperature": 0,
+        "seed": 27,
+        "num_ctx": 4096,
+        "num_predict": 320
+      },
+      "memory": true,
+      "notes": [
+        {
+          "id": "5a8094c54e60ba8155198080dc31cfad6363caf769614e2184a30d88775732aa",
+          "project": "delivery-lab",
+          "family": "band-pricing",
+          "capability": "boundary",
+          "sourceRun": "carton-c9ad873a6b64",
+          "author": "Fixture maintainer",
+          "evidenceDigest": "c9ad873a6b6445207416c54e084bb0bc55f59261cc66deba784b4465a550bd0c",
+          "status": "reviewed",
+          "text": "For each started band, distinguish the first item in a new band from the last item in the previous one. Check the units before multiplying.",
+          "reason": "Same delivery project and band-pricing family, verified on a different task."
+        }
+      ],
+      "reviewer": {
+        "id": "boundary-reviewer",
+        "version": 1,
+        "role": "reviewer",
+        "source": {
+          "type": "native"
+        },
+        "license": "Project terms pending",
+        "name": "Boundary Reviewer",
+        "purpose": "Find errors at thresholds and transitions.",
+        "capabilities": [
+          "review",
+          "boundary"
+        ],
+        "instruction": "Check the specification against the function. Examine inclusivity at endpoints, rounding, clamping, units, wraparound and the order of operations. Try a value just before, at and just after a transition. Before rejecting, give a concrete input and the result required by the specification. Explain the discrepancy.",
+        "digest": "bd1fffe27caccd007faeabeaaa2638c5a0d6c39946a10c86c397089065ba1fbb"
+      },
+      "repair": {
+        "id": "repair",
+        "version": 1,
+        "role": "repair",
+        "name": "Targeted Repair",
+        "purpose": "Revise a candidate using one independently verified failure.",
+        "capabilities": [
+          "repair"
+        ],
+        "instruction": "Fix this rejected JavaScript solution. Use the failed example to infer the general bug. Avoid hard-coding examples. Return a JSON object with a body string. Include only executable JavaScript statements inside the function body. Always return a number. No function declaration or markdown.",
+        "source": {
+          "type": "adapter"
+        },
+        "license": "Project terms pending",
+        "digest": "5321c0e6747415d719a0f70f789bf3568ab446cc0f9cf14e8f6892e3e19bc65b"
+      },
+      "reason": "Started bands require rounding at a threshold. The reviewer has boundary expertise.",
+      "budget": {
+        "generations": 2,
+        "reviews": 1
+      },
+      "review": {
+        "model": "qwen2.5-coder:1.5b",
+        "modelDigest": "d7372fd828518a4d38b1eb196c673c31a85f2ed302b3d1e406c4c2d1b64a0668",
+        "quantization": "Q4_K_M",
+        "runtime": "0.11.11",
+        "raw": "{\n  \"verdict\": \"reject\",\n  \"reason\": \"The function does not correctly handle the transition from 999 grams to 1000 grams. The expected result is 450 cents, but the actual result is 475 cents.\",\n  \"witness\": {\n    \"args\": [999],\n    \"expected\": 450\n  }\n}",
+        "truncated": false,
+        "inputTokens": 255,
+        "outputTokens": 85,
+        "ms": 1439,
+        "loadMs": 41,
+        "wallMs": 1443,
+        "promptHash": "d47ad278cb9e150ce1429e09d5cf8c0084016970e1c3586de753d5cd14c99fcf",
+        "profileId": "boundary-reviewer",
+        "profileDigest": "bd1fffe27caccd007faeabeaaa2638c5a0d6c39946a10c86c397089065ba1fbb",
+        "caseId": "7cb54316-063b-4c46-ad44-4ad901798500",
+        "verdict": "reject",
+        "reason": "The function does not correctly handle the transition from 999 grams to 1000 grams. The expected result is 450 cents, but the actual result is 475 cents.",
+        "witness": {
+          "args": [
+            999
+          ],
+          "expected": 450
+        },
+        "witnessStatus": "unverified"
+      },
+      "attempts": [
+        {
+          "model": "qwen2.5-coder:0.5b",
+          "modelDigest": "4ff64a7f502a08b7616edb8ca0a79eb1853fc363d842b7df4b46915d11a3fb09",
+          "quantization": "Q4_K_M",
+          "runtime": "0.11.11",
+          "body": "return 375 + Math.floor(grams / 500) * 75;",
+          "promptHash": "002af6de138c13e69a4c9052a343cc3c676603a9059f2d72e08010136d05f83f",
+          "inputTokens": 221,
+          "outputTokens": 26,
+          "ms": 322,
+          "loadMs": 41,
+          "visible": {
+            "passed": 0,
+            "count": 3,
+            "first": {
+              "args": [
+                0
+              ],
+              "expected": 300,
+              "actual": 375
+            }
+          },
+          "probes": {
+            "passed": 3,
+            "count": 4,
+            "first": {
+              "args": [
+                1500
+              ],
+              "expected": 525,
+              "actual": 600
+            }
+          },
+          "clean": false,
+          "stage": "patch"
+        },
+        {
+          "model": "qwen2.5-coder:1.5b",
+          "modelDigest": "d7372fd828518a4d38b1eb196c673c31a85f2ed302b3d1e406c4c2d1b64a0668",
+          "quantization": "Q4_K_M",
+          "runtime": "0.11.11",
+          "body": "return 300 + Math.floor(grams / 500) * 75;",
+          "promptHash": "30df2bc1c3ea0ee6f0a104747a7df333accd46f8cb5bcbcbb93ab81ea9956c60",
+          "inputTokens": 218,
+          "outputTokens": 26,
+          "ms": 615,
+          "loadMs": 46,
+          "visible": {
+            "passed": 3,
+            "count": 3
+          },
+          "probes": {
+            "passed": 1,
+            "count": 4,
+            "first": {
+              "args": [
+                1
+              ],
+              "expected": 375,
+              "actual": 300
+            }
+          },
+          "clean": false,
+          "stage": "repair",
+          "repairOf": "patch"
+        }
+      ],
+      "decision": {
+        "selected": null,
+        "calls": 2,
+        "outcome": "blocked"
+      }
+    }
+  ],
+  "hash": "bf155e4c5659ca619a00a19291dbbfd86db0c6bbd68f00eb8bdba29c289bcb28"
+}

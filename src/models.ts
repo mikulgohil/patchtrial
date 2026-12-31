@@ -165,6 +165,19 @@ type Tags = {
     details: { quantization_level: string };
   }[];
 };
+export async function boundedJSON<T>(res: Response): Promise<T> {
+  if (!res.body) throw Error("Empty provider response");
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for await (const chunk of res.body) {
+    size += chunk.byteLength;
+    if (size > 1024 * 1024) throw Error("Oversized provider response");
+    chunks.push(chunk);
+  }
+  return JSON.parse(
+    new TextDecoder("utf8", { fatal: true }).decode(Buffer.concat(chunks)),
+  ) as T;
+}
 export async function chat(
   model: string,
   req: Pick<Request, "system" | "prompt">,
@@ -188,7 +201,7 @@ export async function chat(
     });
     if (!res.ok)
       throw Error("Local Ollama " + route + " returned " + res.status);
-    return (await res.json()) as T;
+    return boundedJSON<T>(res);
   }
   const lookup = async () =>
     (await api<Tags>("tags")).models.find((m) => m.name === model);

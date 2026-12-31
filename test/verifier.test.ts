@@ -9,7 +9,7 @@ import {
 } from "../src/contracts.ts";
 import { check, inspect } from "../src/judge.ts";
 
-import {controls} from "../src/agentos/controls.ts";
+import { controls } from "../src/agentos/controls.ts";
 
 test("independent controls agree on every label and every original has a counterexample", async () => {
   assert.equal(suiteVersion, "integers-v1");

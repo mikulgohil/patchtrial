@@ -60,7 +60,10 @@ export class Queue {
     this.now = now;
     this.root = root;
     ensureDirectory(root);
-    this.db = new DatabaseSync(join(root, "queue.db"), { timeout: 5000 });
+    const path = join(root, "queue.db");
+    const info = lstatSync(path, { throwIfNoEntry: false });
+    if (info && !info.isFile()) throw Error("Unsafe database file");
+    this.db = new DatabaseSync(path, { timeout: 5000 });
     this.db.exec("PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;");
     this.transaction(() => {
       const v = this.db.prepare("PRAGMA user_version").get()!.user_version;

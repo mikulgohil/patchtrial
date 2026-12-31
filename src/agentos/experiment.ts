@@ -1,10 +1,10 @@
 import { format } from "prettier";
 import { digest, suite, suiteVersion, type Issue } from "../contracts.ts";
 import { check, inspect } from "../judge.ts";
-import { defaults, options } from "../models.ts";
+import { defaults, options, endpoint, boundedJSON } from "../models.ts";
 import type { Queue } from "../store.ts";
 import { controls } from "./controls.ts";
-import { builtins } from "./registry.ts";
+import { builtins, type Profile } from "./registry.ts";
 import { blind, review, schema, type Raw } from "./review.ts";
 import { Ledger } from "./ledger.ts";
 
@@ -23,7 +23,7 @@ async function style(issue: Issue, body: string) {
     .map((line) => line.slice(2))
     .join("\n");
 }
-export async function prepare() {
+export async function prepare(alternative?: Profile) {
   const enabled = builtins();
   const profiles = ids.map((id) => {
     const p = enabled.find(
@@ -32,6 +32,15 @@ export async function prepare() {
     if (!p) throw Error("Unavailable reviewer: " + id);
     return p;
   });
+  if (alternative) {
+    if (
+      alternative.role !== "reviewer" ||
+      !alternative.capabilities.includes("review") ||
+      profiles.slice(0, 2).some((p) => p.id === alternative.id)
+    )
+      throw Error("Choose a distinct enabled reviewer");
+    profiles[2] = alternative;
+  }
   const cases = [];
   for (const issue of suite) {
     for (const faulty of [true, false]) {
@@ -107,6 +116,25 @@ export async function runComparison(
     const completed = new Map<string, Raw>(
       records.filter((r) => r.kind === "answer").map((r) => [r.label, r.value]),
     );
+    // Don't consume the experiment on a machine without the frozen model.
+    if (send === review && completed.size < manifest.calls) {
+      const tags = await fetch(endpoint() + "/api/tags", {
+        signal: AbortSignal.any([signal, AbortSignal.timeout(5000)]),
+        redirect: "error",
+      });
+      if (!tags.ok) throw Error("Ollama unavailable");
+      const data = (await boundedJSON(tags)) as {
+        models: { name: string; digest: string }[];
+      };
+      if (
+        !data.models.some(
+          (m) => m.name === manifest.model && m.digest === manifest.modelDigest,
+        )
+      )
+        throw Error(
+          "Missing frozen reviewer model or digest mismatch. No calls reserved.",
+        );
+    }
     let reservations = records.filter((r) => r.kind === "reserve").length;
     let retries = records.filter((r) => r.kind === "retry").length;
     for (const [i, step] of manifest.order.entries()) {

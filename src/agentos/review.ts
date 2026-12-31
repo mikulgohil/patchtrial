@@ -59,6 +59,7 @@ export type Prediction = {
   reason: string;
   witness: Check | null;
   error?: string;
+  warning?: string;
 };
 export function parse(
   raw: string,
@@ -81,7 +82,9 @@ export function parse(
   if (
     !x ||
     typeof x !== "object" ||
-    Object.keys(x).sort().join(",") !== "reason,verdict,witness"
+    !["reason,verdict,witness", "reason,verdict"].includes(
+      Object.keys(x).sort().join(","),
+    )
   )
     return invalid("invalid fields");
   if (
@@ -91,6 +94,13 @@ export function parse(
     x.reason.length > 500
   )
     return invalid("invalid decision");
+  if (!Object.hasOwn(x, "witness"))
+    return {
+      verdict: x.verdict,
+      reason: x.reason,
+      witness: null,
+      warning: "missing witness",
+    };
   const w = x.witness;
   if (
     w !== null &&
@@ -146,7 +156,11 @@ export async function witnessStatus(
   if (!known) return "unverified";
   if (known.expected !== w.expected) return "wrong expectation";
   const result = await check(issue, body, [known]);
-  return result.first ? "verified" : "no discrepancy";
+  return result.first
+    ? typeof result.first.actual === "number"
+      ? "verified"
+      : "unverified"
+    : "no discrepancy";
 }
 export async function score(
   raw: Raw,

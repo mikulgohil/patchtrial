@@ -174,6 +174,11 @@ function recount(jsonFile: string, markdownFile: string) {
     }
     verifyRow([...cells, attempts.length]);
   }
+  const examplePasses = bundle.rows
+    .flatMap((r) => r.attempts)
+    .filter((a) => a.visible.passed === a.visible.count);
+  assert.equal(examplePasses.length, 20);
+  assert(examplePasses.every((a) => a.probes.passed < a.probes.count));
   assert.deepEqual(bundle.actual, actual);
   assert.deepEqual(bundle.summary, stats);
   assert(

@@ -1,0 +1,139 @@
+{
+  "issue": {
+    "id": "magnitude",
+    "title": "Distance from zero",
+    "requirement": "Return the absolute value of the integer n. The result must be nonnegative.",
+    "params": [
+      "n"
+    ],
+    "original": "return n;",
+    "visible": [
+      {
+        "args": [
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          8
+        ],
+        "expected": 8
+      }
+    ],
+    "probes": [
+      {
+        "args": [
+          -1
+        ],
+        "expected": 1
+      },
+      {
+        "args": [
+          -7
+        ],
+        "expected": 7
+      }
+    ],
+    "audit": [
+      {
+        "args": [
+          15
+        ],
+        "expected": 15
+      },
+      {
+        "args": [
+          -921
+        ],
+        "expected": 921
+      },
+      {
+        "args": [
+          -35
+        ],
+        "expected": 35
+      }
+    ]
+  },
+  "attempts": [
+    {
+      "stage": "patch",
+      "model": "qwen2.5-coder:0.5b",
+      "modelDigest": "4ff64a7f502a08b7616edb8ca0a79eb1853fc363d842b7df4b46915d11a3fb09",
+      "quantization": "Q4_K_M",
+      "runtime": "0.11.11",
+      "body": "return Math.abs(...);",
+      "promptHash": "453e69e416af8faf88d122ee059cabfd33153909a886448a387039bfa51d3438",
+      "inputTokens": 116,
+      "outputTokens": 10,
+      "ms": 310,
+      "loadMs": 40,
+      "visible": {
+        "passed": 0,
+        "count": 2,
+        "first": {
+          "args": [
+            0
+          ],
+          "expected": 0,
+          "actual": "Invalid JavaScript"
+        }
+      },
+      "probes": {
+        "passed": 0,
+        "count": 2,
+        "first": {
+          "args": [
+            -1
+          ],
+          "expected": 1,
+          "actual": "Invalid JavaScript"
+        }
+      },
+      "clean": false
+    },
+    {
+      "stage": "rewrite",
+      "model": "qwen2.5-coder:1.5b",
+      "modelDigest": "d7372fd828518a4d38b1eb196c673c31a85f2ed302b3d1e406c4c2d1b64a0668",
+      "quantization": "Q4_K_M",
+      "runtime": "0.11.11",
+      "body": "return Math.abs(n);",
+      "promptHash": "037979c3c39d47e8b777429f2bc544deb1ad5f22062c4ab56fe3cd86cedbe4e5",
+      "inputTokens": 112,
+      "outputTokens": 10,
+      "ms": 453,
+      "loadMs": 40,
+      "visible": {
+        "passed": 2,
+        "count": 2
+      },
+      "probes": {
+        "passed": 2,
+        "count": 2
+      },
+      "clean": true,
+      "audit": {
+        "passed": 3,
+        "count": 3
+      }
+    }
+  ],
+  "plans": {
+    "repair": {
+      "calls": 2,
+      "selected": "rewrite",
+      "seal": "7be314309d587251d7aa23ece1e547cd132bfc0842d10e79fbf7a4b732c1c059"
+    }
+  },
+  "decision": {
+    "calls": 2,
+    "selected": "rewrite",
+    "seal": "7be314309d587251d7aa23ece1e547cd132bfc0842d10e79fbf7a4b732c1c059",
+    "outcome": "review"
+  },
+  "review": "aa5ffe4c47c86c197b8d880483dc5a9872f153910c51b69b24fcf1c645f0410a",
+  "patch": "diff --git a/solve.js b/solve.js\n--- a/solve.js\n+++ b/solve.js\n@@ -1,3 +1,3 @@\n-export function solve(n) {\n-return n;\n-}\n+export function solve(n) {\n+return Math.abs(n);\n+}\n",
+  "hash": "aedda65c55fb71c1c4cbb4b57d2523cecc3f322dc130ae79cf7ba4e7a9828f87"
+}
