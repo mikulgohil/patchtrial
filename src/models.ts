@@ -48,7 +48,14 @@ export function request(
       s.visible
         .map((x) => "solve(" + x.args.join(", ") + ") = " + x.expected)
         .join("\n"),
-    feedback ? "Failed check: " + JSON.stringify(feedback.failure) : "",
+    feedback
+      ? "Failed check: " +
+        JSON.stringify({
+          args: feedback.failure.args,
+          expected: feedback.failure.expected,
+          actual: feedback.failure.actual,
+        })
+      : "",
     'Output form: {"body":"return ...;"}',
   ]
     .filter(Boolean)
