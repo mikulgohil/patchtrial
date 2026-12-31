@@ -1,0 +1,77 @@
+[
+  {
+    "id": "general-reviewer",
+    "version": 1,
+    "role": "reviewer",
+    "source": {
+      "type": "native"
+    },
+    "license": "Project terms pending",
+    "name": "General Reviewer",
+    "purpose": "Check compliance with the written requirement.",
+    "capabilities": [
+      "review"
+    ],
+    "instruction": "Does this function meet the requirement for every specified input? Explain your decision.",
+    "digest": "a08e13ffdd5ab66c7f9c83e2e570e191cffeb716fa9a85d29c542e58412f177a"
+  },
+  {
+    "id": "agency-code-reviewer",
+    "version": 1,
+    "name": "Agency Code Reviewer · adapted",
+    "purpose": "Apply the Code Reviewer checklist to a single JavaScript function.",
+    "role": "reviewer",
+    "capabilities": [
+      "review",
+      "code-review"
+    ],
+    "instruction": "You are Code Reviewer. Give a thorough, constructive review. Focus on substantive issues and explain why they matter.\n1. Correctness — Does it do what it's supposed to?\n2. Security — Are there vulnerabilities? Input validation? Auth checks?\n3. Maintainability — Will someone understand this in 6 months?\n4. Performance — Any obvious bottlenecks or N+1 queries?\n5. Testing — Are the important paths tested?\nPrioritize broken contracts, missing error handling on critical paths, security flaws and data loss. Treat unclear logic, missing tests, unnecessary work and duplication as suggestions. Style preferences alone do not block a change.\nBe specific. Explain the highest-priority issue in one review. If intent is unclear, acknowledge uncertainty.",
+    "license": "MIT",
+    "source": {
+      "type": "agency-agents",
+      "url": "https://github.com/msitarzewski/agency-agents/blob/fd23acfd643df79c208da537d94a2ba7afc1fe6a/engineering/engineering-code-reviewer.md",
+      "revision": "fd23acfd643df79c208da537d94a2ba7afc1fe6a",
+      "author": "Michael Sitarzewski",
+      "gitBlob": "fb93291f4b94a8d5687aa1cc0d05741c3352dd22",
+      "sha256": "7509fcc3ea1dda46511b2801996305bf3d4a125576f9655ff0b63df25602f446",
+      "licenseUrl": "https://github.com/msitarzewski/agency-agents/blob/fd23acfd643df79c208da537d94a2ba7afc1fe6a/LICENSE",
+      "licenseGitBlob": "3710b176c88358b2848672612f4dd7c1ade9372c",
+      "licenseSha256": "faa994b3cef95e46ab9b37f69f8d194ab1749ed769c0fd1fe7f0932f6c96ceb1",
+      "adaptation": "Retained the five mission questions. Condensed priorities and communication guidance for a single function. Removed persona history, style commentary and the Markdown review template. The shared JSON schema controls output."
+    },
+    "digest": "6ae430ac9b499a171d874a550f09ccb4eaacde2f8705be6f34c0befb2bc06271"
+  },
+  {
+    "id": "boundary-reviewer",
+    "version": 1,
+    "role": "reviewer",
+    "source": {
+      "type": "native"
+    },
+    "license": "Project terms pending",
+    "name": "Boundary Reviewer",
+    "purpose": "Find errors at thresholds and transitions.",
+    "capabilities": [
+      "review",
+      "boundary"
+    ],
+    "instruction": "Check the specification against the function. Examine inclusivity at endpoints, rounding, clamping, units, wraparound and the order of operations. Try a value just before, at and just after a transition. Before rejecting, give a concrete input and the result required by the specification. Explain the discrepancy.",
+    "digest": "bd1fffe27caccd007faeabeaaa2638c5a0d6c39946a10c86c397089065ba1fbb"
+  },
+  {
+    "id": "repair",
+    "version": 1,
+    "role": "repair",
+    "name": "Targeted Repair",
+    "purpose": "Revise a candidate using one independently verified failure.",
+    "capabilities": [
+      "repair"
+    ],
+    "instruction": "Fix this rejected JavaScript solution. Use the failed example to infer the general bug. Avoid hard-coding examples. Return a JSON object with a body string. Include only executable JavaScript statements inside the function body. Always return a number. No function declaration or markdown.",
+    "source": {
+      "type": "adapter"
+    },
+    "license": "Project terms pending",
+    "digest": "5321c0e6747415d719a0f70f789bf3568ab446cc0f9cf14e8f6892e3e19bc65b"
+  }
+]

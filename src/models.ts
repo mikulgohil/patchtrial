@@ -165,8 +165,14 @@ type Tags = {
     details: { quantization_level: string };
   }[];
 };
-export const generate: Provider = async (req, signal) => {
-  const model = defaults[req.stage];
+export async function chat(
+  model: string,
+  req: Pick<Request, "system" | "prompt">,
+  format: object,
+  signal: AbortSignal,
+  pinned?: string,
+) {
+  const started = performance.now();
   const timeout = AbortSignal.any([signal, AbortSignal.timeout(90000)]);
   async function api<T>(route: string, data?: object): Promise<T> {
     const res = await fetch(endpoint() + "/api/" + route, {
@@ -188,6 +194,7 @@ export const generate: Provider = async (req, signal) => {
     (await api<Tags>("tags")).models.find((m) => m.name === model);
   const info = await lookup();
   if (!info) throw Error("Missing model. Run ollama pull " + model);
+  if (pinned && info.digest !== pinned) throw Error("Model digest mismatch");
   const { version } = await api<{ version: string }>("version");
   const out = await api<{
     model: string;
@@ -201,12 +208,7 @@ export const generate: Provider = async (req, signal) => {
   }>("chat", {
     model,
     stream: false,
-    format: {
-      type: "object",
-      properties: { body: { type: "string" } },
-      required: ["body"],
-      additionalProperties: false,
-    },
+    format,
     messages: [
       { role: "system", content: req.system },
       { role: "user", content: req.prompt },
@@ -222,19 +224,34 @@ export const generate: Provider = async (req, signal) => {
     (await lookup())?.digest !== info.digest
   )
     throw Error("Model changed or incomplete Ollama response");
-  return responseOnly(
+  return {
+    model,
+    modelDigest: info.digest,
+    quantization: info.details.quantization_level,
+    runtime: version,
+    raw: out.message.content,
+    truncated: out.done_reason === "length",
+    inputTokens: out.prompt_eval_count,
+    outputTokens: out.eval_count,
+    ms: Math.round(out.total_duration / 1e6),
+    loadMs: Math.round(out.load_duration / 1e6),
+    wallMs: Math.round(performance.now() - started),
+  };
+}
+export const generate: Provider = async (req, signal) => {
+  const { raw, truncated, wallMs, ...metrics } = await chat(
+    defaults[req.stage],
+    req,
     {
-      model,
-      modelDigest: info.digest,
-      quantization: info.details.quantization_level,
-      runtime: version,
-      ...decode(out.message.content, out.done_reason === "length"),
-      promptHash: digest(req),
-      inputTokens: out.prompt_eval_count,
-      outputTokens: out.eval_count,
-      ms: Math.round(out.total_duration / 1e6),
-      loadMs: Math.round(out.load_duration / 1e6),
+      type: "object",
+      properties: { body: { type: "string" } },
+      required: ["body"],
+      additionalProperties: false,
     },
+    signal,
+  );
+  return responseOnly(
+    { ...metrics, ...decode(raw, truncated), promptHash: digest(req) },
     req,
   );
 };
