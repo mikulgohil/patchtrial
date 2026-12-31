@@ -16,6 +16,8 @@ import {
   type Plan,
   type Policy,
 } from "./policy.ts";
+import type { inspect, Verdict } from "./judge.ts";
+import type { Raw, ReviewRow } from "./agentos/review.ts";
 import type { ResponseLog } from "./models.ts";
 
 export type Status =
@@ -25,7 +27,8 @@ export type Status =
   | "blocked"
   | "failed"
   | "rejected"
-  | "exported";
+  | "exported"
+  | "reviewed";
 export type Run = {
   id: string;
   batch: string | null;
@@ -37,6 +40,14 @@ export type Run = {
   deadline: number;
   reserved: number;
   pending?: ResponseLog;
+  comparison?: {
+    profiles: string[];
+    responses: Raw[];
+    seal?: string;
+    rows?: ReviewRow[];
+    checks?: Awaited<ReturnType<typeof inspect>>;
+    audit?: Verdict;
+  };
   attempts: Attempt[];
   plans?: Partial<Record<Policy, Plan>>;
   decision?: Decision;
@@ -104,10 +115,11 @@ export class Queue {
         .run(r.id, this.now(), r.fence, event, detail);
     return r;
   }
-  private add(issue: Issue, batch: string | null) {
+  private add(issue: Issue, batch: string | null, profiles?: string[]) {
     return this.save(
       {
         id: randomUUID(),
+        ...(profiles ? { comparison: { profiles, responses: [] } } : {}),
         issue: validate(issue),
         batch,
         status: "queued",
@@ -126,6 +138,9 @@ export class Queue {
   }
   submit(issue: Issue) {
     return this.transaction(() => this.add(issue, null));
+  }
+  submitReview(issue: Issue, profiles: string[]) {
+    return this.transaction(() => this.add(issue, null, profiles));
   }
   schedule() {
     const batch = randomUUID();
@@ -158,14 +173,17 @@ export class Queue {
       .all(batch ?? null, batch ?? null)
       .map((row) => this.get(String(row.id)));
   }
-  claim(batch: string | null = null): Lease | null {
+  claim(
+    batch: string | null = null,
+    target: string | null = null,
+  ): Lease | null {
     return this.transaction(() => {
       const item = this.db
         .prepare(
-          `SELECT id FROM runs WHERE batch IS ? AND
+          `SELECT id FROM runs WHERE batch IS ? AND (? IS NULL OR id=?) AND
        (status='queued' OR (status='running' AND expires<=?)) ORDER BY rowid LIMIT 1`,
         )
-        .get(batch, this.now());
+        .get(batch, target, target, this.now());
       if (!item) return null;
       const r = this.get(String(item.id));
       r.status = "running";

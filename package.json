@@ -8,6 +8,7 @@
     "node": ">=24.14"
   },
   "scripts": {
+    "start": "node src/live/start.ts",
     "check": "tsc --noEmit",
     "test": "node --test test/*.test.ts",
     "trial": "node src/cli.ts",

@@ -1,6 +1,6 @@
 # From a proposal to a decision
 
-The CLI owns mutations. The browser and MCP adapter read static evidence. No model, HTTP handler or imported profile can approve a patch.
+The CLI and live workspace have separate local queues. Both require the operator to confirm a specific patch before export. The evidence explorer and MCP adapter read static evidence.
 
 ```mermaid
 flowchart TD
@@ -54,8 +54,28 @@ The selection seal binds the stage, contract, policy and development outcomes be
 
 Canonical JSON sorts object keys recursively, retaining array order. SHA-256 checksums detect inconsistencies. They cannot attest to who collected the traces. Replay verifies code and calculations. It cannot regenerate token counts or prove that a fresh model response will match. Ollama reports load duration, which is recorded separately from total request time. A short load does not guarantee a warm model.
 
+### Live workspace
+
+Run `npm start` at the project root. The [browser app](../web/live/index.html) uses the [loopback server](../src/live/server.ts) on `127.0.0.1:4184`. Set `PATCHTRIAL_WEB_PORT` to choose another port. Use this on your own machine with small synthetic [integer functions](contracts.md). You can load an example, edit its requirement and body, or paste the complete JSON contract. Draft edits last until the tab reloads. **Run checks** uses QuickJS for examples and probes and makes no model request. The operator can inspect test inputs. The audit is withheld from generation.
+
+An existing Ollama service can listen on `127.0.0.1:11434` or the port specified by `PATCHTRIAL_PORT`. With a private cache, use the following command to start a temporary Ollama process on a free loopback port.
+
+```sh
+PATCHTRIAL_MODELS=/path/to/ollama/models npm start
+```
+
+The cache must already have a `manifests` directory and downloaded weights. Alternatively, put just its directory path in the ignored file `.patchtrial/models-path`. An explicit `PATCHTRIAL_PORT` takes precedence. Stop the app with Ctrl+C. The launcher stops its own child and removes its temporary home, leaving the model files intact. Without a provider you can still edit, check and inspect saved runs.
+
+Each submitted trial gets a new UUID in `.patchtrial/live/queue.db`. One model trial runs at a time per server. Reopen it from **History** after navigating away or reloading. After a crash, restart the app and open the interrupted trial. **Resume trial** appears once the previous lease expires. Completed responses survive restart. A reserved call lost in flight still counts toward the three-call budget. A run past its deadline or without enough remaining calls can fail on resume.
+
+Blind review uses the active versions of the three built-in reviewer IDs. Restart the app after changing their activation. Each sees the same submitted function, requirement and examples in a fresh request. The [workspace](../src/live/workspace.ts) locks all responses before scoring verdicts and proposed counterexamples. A review never authorizes export. **Compare versions** pairs a completed run with the newest different body among the 100 most recent other completed reviews sharing the contract, ordered profile digests, model digests and runtime versions. Agreement means a verdict matches the supplied tests. Passing finite tests cannot establish correctness for all inputs.
+
+To export, inspect the proposed code, test results and review digest. Choose **Review export** and explicitly confirm. The shared approval routine rechecks the candidate and writes a create-only `.patchtrial/live/exports/<run-id>.patch`. It leaves the working tree alone. Rejection closes the review and retains the evidence. Live runs have no effect on the fixed benchmarks or offline reports.
+
 ### Local boundaries
 
-The only HTTP endpoint serves an in-memory HTML document on an exact IPv4 loopback host and port. GET and HEAD are accepted on the two index paths. The browser receives no provider or queue route. A content security policy permits the bundled script and style by hash, with network requests disabled. The build escapes embedded JSON before inserting it into inert data elements.
+The read-only demo (`npm run demo`) serves an in-memory HTML document on an exact IPv4 loopback host and port. GET and HEAD are accepted on the two index paths. The browser receives no provider or queue route. A content security policy permits the bundled script and style by hash, with network requests disabled. The build escapes embedded JSON before inserting it into inert data elements.
+
+The live API checks the exact loopback Host, browser Origin and a random per-server token on every request. It accepts a fixed set of JSON actions, up to 256 KiB each. Reload the tab after restarting the server to refresh the token. The live page permits same-origin requests. Its separate `/recorded` page uses the read-only explorer’s restrictive policy and receives no token. These controls assume the local account and its processes are trusted.
 
 The database, export directory and model process belong to one trusted local user. Use a clean project directory and local Ollama weights. Do not expose either service to a network. The [guest limits](contracts.md) constrain small JavaScript programs but provide no general guarantee about hostile code. This release has no repository indexing, package installation from candidates, shell tools, auto-commit, auto-merge or deployment path.

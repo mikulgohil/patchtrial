@@ -20,6 +20,17 @@ Take parking. The first 15 minutes are free. The faulty function charges 250 cen
 
 [Explore the architecture](docs/architecture.md) · [Read the experiment design](docs/reviewer-protocol.md) · [Inspect the verifier](src/guest.ts)
 
+## Try a live trial
+
+With Node.js 24.16, npm and Git installed, run `npm ci` in this checkout, then `npm start`. Open the [live workspace](http://127.0.0.1:4184/). You can edit and check a function offline. For live generation, [set up the two local Ollama models](#run-new-local-inference). Check the model indicator in the header.
+
+1. Load **Distance from zero**. Both examples pass, yet `solve(-1)` returns `-1`. Edit the body or use **Edit contract** to change the test data.
+2. Choose **Blind review** and run it. The three reviewers see the same examples and code. Their answers stay hidden until all three are recorded and independently checked.
+3. Select **Edit and rerun** and switch to **Repair**. Inspect each candidate and any failed cases. A qualifying candidate still needs your approval to export.
+4. Choose **Open candidate in blind review**, then run the reviewers again. **Compare versions** shows how each verdict changed against the same checks. New model outputs may differ from the recorded results.
+
+Browser trials stay under `.patchtrial/live/`. [History](http://127.0.0.1:4184/#history) lists the latest 100 runs. The [workspace guide](docs/architecture.md#live-workspace) covers local model caches, recovery and export.
+
 ## Run the evidence locally
 
 Use Node.js 24.16, npm and Git on macOS or Linux. The recorded demo needs **no model, account or API key**. Install dependencies once, then these checks and the explorer work offline.
@@ -81,11 +92,16 @@ These are small public synthetic tasks, two quantized models and one configurati
 
 ## Run new local inference
 
-Use a local Ollama service bound to loopback. The collection used Ollama 0.11.11 on Apple M1 Pro, 16 GiB, with Q4_K_M models. The commands below download weights if absent. You can instead point the CLI at an existing local service using `PATCHTRIAL_PORT` (default 11434).
+Use a local Ollama service bound to loopback. The collection used Ollama 0.11.11 on Apple M1 Pro, 16 GiB, with Q4_K_M models. The pull commands download weights if absent. The workspace and CLI both accept `PATCHTRIAL_PORT` for an existing local service (default 11434).
 
 ```sh
 ollama pull qwen2.5-coder:0.5b
 ollama pull qwen2.5-coder:1.5b
+```
+
+Start the browser workspace with `npm start` or submit a separate CLI job.
+
+```sh
 npm run trial -- submit examples/magnitude.json
 npm run trial -- worker --once
 npm run trial -- list

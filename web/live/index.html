@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="patchtrial-session" content="{{token}}" />
+    <title>Workspace · PatchTrial</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/live.css" />
+    <script type="module" src="/live.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to trial</a>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="#new"
+          ><svg viewBox="0 0 34 34" aria-hidden="true">
+            <path fill="currentColor" d="M0 0h34v23L23 34H0z" />
+            <path
+              d="M6 10h12M22 15v13M15.5 21.5h13"
+              stroke="white"
+              stroke-width="3.4"
+            /></svg
+          >PatchTrial</a
+        >
+        <nav aria-label="Application">
+          <a href="#new" id="workspace">Live workspace</a>
+          <a href="#history" id="history">History</a>
+          <a href="/recorded#studio" target="_blank" rel="noopener"
+            >Agent Studio
+            <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M5 15 15 5M5 5h10v10" /></svg
+          ></a>
+        </nav>
+        <button class="models" id="models" aria-haspopup="dialog">
+          Checking models…
+        </button>
+      </div>
+    </header>
+    <main class="wrap" id="content" tabindex="-1">
+      <div id="alert" role="alert" hidden></div>
+      <div id="view"><p role="status">Opening your workspace…</p></div>
+      <noscript>This local workspace requires JavaScript.</noscript>
+    </main>
+    <dialog aria-labelledby="dialog-title">
+      <div class="row">
+        <h2 id="dialog-title"></h2>
+        <button id="close" class="iconbtn" aria-label="Close dialog">×</button>
+      </div>
+      <div id="dialog-body"></div>
+      <p id="dialog-alert" role="alert" hidden></p>
+    </dialog>
+  </body>
+</html>
